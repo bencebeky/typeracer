@@ -188,7 +188,8 @@
         <div class="sentence-display" id="sentenceDisplay"></div>
 
         <div class="stats" id="stats">
-            Position: <span id="position">0</span> / <span id="total">0</span>
+            Position: <span id="position">0</span> / <span id="total">0</span> |
+            WPM: <span id="wpm">0</span>
         </div>
 
         <div class="controls">
@@ -209,12 +210,14 @@
         let currentSentence = '';
         let currentPosition = 0;
         let typedChars = [];
+        let startTime = null;
 
         const sentenceDisplay = document.getElementById('sentenceDisplay');
         const successMessage = document.getElementById('successMessage');
         const resetBtn = document.getElementById('resetBtn');
         const positionSpan = document.getElementById('position');
         const totalSpan = document.getElementById('total');
+        const wpmSpan = document.getElementById('wpm');
         const raceCar = document.getElementById('raceCar');
 
         function initChallenge() {
@@ -222,6 +225,7 @@
             currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
             currentPosition = 0;
             typedChars = [];
+            startTime = null;
 
             // Clear success message
             successMessage.classList.remove('show');
@@ -280,6 +284,24 @@
         function updateStats() {
             positionSpan.textContent = currentPosition;
             totalSpan.textContent = currentSentence.length;
+
+            // Calculate WPM
+            if (startTime && typedChars.length > 0) {
+                const elapsedMinutes = (Date.now() - startTime) / 60000;
+                // Count correct characters before the first error
+                let correctChars = 0;
+                for (let i = 0; i < typedChars.length; i++) {
+                    if (typedChars[i] === currentSentence[i]) {
+                        correctChars++;
+                    } else {
+                        break;
+                    }
+                }
+                const wpm = Math.round((correctChars / 5) / elapsedMinutes);
+                wpmSpan.textContent = wpm;
+            } else {
+                wpmSpan.textContent = '0';
+            }
         }
 
         function checkComplete() {
@@ -308,6 +330,11 @@
             } else if (event.key.length === 1) {
                 // Only handle single character keys (letters, numbers, punctuation, space)
                 if (currentPosition < currentSentence.length) {
+                    // Start timer on first keystroke
+                    if (startTime === null) {
+                        startTime = Date.now();
+                    }
+
                     typedChars.push(event.key);
                     currentPosition = typedChars.length;
                     updateDisplay();
