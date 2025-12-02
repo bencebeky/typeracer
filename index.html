@@ -205,15 +205,21 @@
 
         function updateDisplay() {
             const chars = sentenceDisplay.querySelectorAll('.char');
+            let hasError = false;
 
             chars.forEach((char, index) => {
                 char.classList.remove('correct', 'incorrect', 'current');
 
                 if (index < typedChars.length) {
-                    if (typedChars[index] === currentSentence[index]) {
-                        char.classList.add('correct');
-                    } else {
+                    // Check if current character is wrong or if we already had an error
+                    if (typedChars[index] !== currentSentence[index]) {
+                        hasError = true;
+                    }
+
+                    if (hasError) {
                         char.classList.add('incorrect');
+                    } else {
+                        char.classList.add('correct');
                     }
                 } else if (index === currentPosition) {
                     char.classList.add('current');
