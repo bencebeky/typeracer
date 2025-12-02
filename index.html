@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .sentence-display {
+            font-size: 1.5em;
+            line-height: 2em;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            letter-spacing: 1px;
+        }
+
+        .char {
+            display: inline-block;
+            padding: 2px 1px;
+            transition: background-color 0.1s ease;
+        }
+
+        .char.correct {
+            background-color: #4ade80;
+            color: white;
+        }
+
+        .char.incorrect {
+            background-color: #f87171;
+            color: white;
+        }
+
+        .char.current {
+            border-bottom: 3px solid #667eea;
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #4ade80;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .instructions {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            text-align: center;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Typing Challenge</h1>
+
+        <div class="instructions">
+            Start typing to begin. Press backspace to correct mistakes.
+        </div>
+
+        <div class="success-message" id="successMessage">
+            Perfect! You completed the challenge!
+        </div>
+
+        <div class="sentence-display" id="sentenceDisplay"></div>
+
+        <div class="stats" id="stats">
+            Position: <span id="position">0</span> / <span id="total">0</span>
+        </div>
+
+        <div class="controls">
+            <button id="resetBtn">New Sentence</button>
+        </div>
+    </div>
+
+    <script>
+        const sentences = [
+            "The quick brown fox jumps over the lazy dog.",
+            "Practice makes perfect, so keep typing!",
+            "JavaScript is the language of the web.",
+            "Focus on accuracy first, speed will follow.",
+            "Every expert was once a beginner.",
+            "Type with confidence and watch your skills grow."
+        ];
+
+        let currentSentence = '';
+        let currentPosition = 0;
+        let typedChars = [];
+
+        const sentenceDisplay = document.getElementById('sentenceDisplay');
+        const successMessage = document.getElementById('successMessage');
+        const resetBtn = document.getElementById('resetBtn');
+        const positionSpan = document.getElementById('position');
+        const totalSpan = document.getElementById('total');
+
+        function initChallenge() {
+            // Pick a random sentence
+            currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+            currentPosition = 0;
+            typedChars = [];
+
+            // Clear success message
+            successMessage.classList.remove('show');
+
+            // Render the sentence as individual characters
+            sentenceDisplay.innerHTML = '';
+            for (let i = 0; i < currentSentence.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'char';
+                span.textContent = currentSentence[i];
+                span.dataset.index = i;
+                sentenceDisplay.appendChild(span);
+            }
+
+            // Update stats
+            updateStats();
+
+            // Highlight first character
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const chars = sentenceDisplay.querySelectorAll('.char');
+
+            chars.forEach((char, index) => {
+                char.classList.remove('correct', 'incorrect', 'current');
+
+                if (index < typedChars.length) {
+                    if (typedChars[index] === currentSentence[index]) {
+                        char.classList.add('correct');
+                    } else {
+                        char.classList.add('incorrect');
+                    }
+                } else if (index === currentPosition) {
+                    char.classList.add('current');
+                }
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            positionSpan.textContent = currentPosition;
+            totalSpan.textContent = currentSentence.length;
+        }
+
+        function checkComplete() {
+            if (typedChars.length === currentSentence.length) {
+                // Check if all characters are correct
+                const allCorrect = typedChars.every((char, index) => char === currentSentence[index]);
+                if (allCorrect) {
+                    successMessage.classList.add('show');
+                }
+            }
+        }
+
+        function handleKeyDown(event) {
+            // Prevent default for keys we handle
+            if (event.key === 'Backspace' || event.key.length === 1) {
+                event.preventDefault();
+            }
+
+            if (event.key === 'Backspace') {
+                // Move back and remove the last typed character
+                if (typedChars.length > 0) {
+                    typedChars.pop();
+                    currentPosition = typedChars.length;
+                    updateDisplay();
+                }
+            } else if (event.key.length === 1) {
+                // Only handle single character keys (letters, numbers, punctuation, space)
+                if (currentPosition < currentSentence.length) {
+                    typedChars.push(event.key);
+                    currentPosition = typedChars.length;
+                    updateDisplay();
+                    checkComplete();
+                }
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', handleKeyDown);
+        resetBtn.addEventListener('click', initChallenge);
+
+        // Initialize on load
+        initChallenge();
+    </script>
+</body>
+</html>
